@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>抖音素材采集器</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0f0f0f;
+            --bg-secondary: #1a1a1a;
+            --bg-card: #242424;
+            --bg-hover: #2a2a2a;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --text-muted: #666666;
+            --accent: #6366f1;
+            --accent-hover: #818cf8;
+            --success: #22c55e;
+            --border: #333333;
+            --radius: 12px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .logo-icon {
+            font-size: 32px;
+        }
+
+        .logo h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 15px;
+        }
+
+        /* Main Input Section */
+        .main-input {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 32px;
+            margin-bottom: 32px;
+            border: 1px solid var(--border);
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .input-wrapper input {
+            flex: 1;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px 18px;
+            font-size: 15px;
+            color: var(--text-primary);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-wrapper input:focus {
+            border-color: var(--accent);
+        }
+
+        .input-wrapper input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 14px 28px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            white-space: nowrap;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Output Preview */
+        .output-preview {
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .output-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            font-weight: 500;
+        }
+
+        .output-items {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .output-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .output-item .icon {
+            width: 36px;
+            height: 36px;
+            background: var(--bg-card);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .output-item .arrow {
+            color: var(--accent);
+            font-size: 12px;
+        }
+
+        /* Progress Section */
+        .progress-section {
+            margin-top: 24px;
+            display: none;
+        }
+
+        .progress-section.active {
+            display: block;
+        }
+
+        .progress-bar-bg {
+            height: 6px;
+            background: var(--bg-secondary);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent-hover));
+            border-radius: 3px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* Result Card */
+        .result-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 32px;
+            border: 1px solid var(--success);
+            display: none;
+        }
+
+        .result-card.active {
+            display: block;
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .result-success-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(34, 197, 94, 0.15);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--success);
+            font-size: 20px;
+        }
+
+        .result-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .result-author {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .result-files {
+            display: flex;
+            gap: 16px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .result-file {
+            flex: 1;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .result-file .icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .result-file .label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .result-file .value {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* Assets Section */
+        .assets-section {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .assets-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .assets-header h2 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .assets-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .asset-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.2s;
+        }
+
+        .asset-item:last-child {
+            border-bottom: none;
+        }
+
+        .asset-item:hover {
+            background: var(--bg-hover);
+        }
+
+        .asset-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .asset-info {
+            flex: 1;
+        }
+
+        .asset-title {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 400px;
+        }
+
+        .asset-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .asset-badge {
+            background: var(--bg-secondary);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state {
+            padding: 48px 24px;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .empty-state .icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        /* Loading */
+        .loading {
+            padding: 24px;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 32px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">🎬</span>
+                <h1>抖音素材采集器</h1>
+            </div>
+            <p class="subtitle">粘贴链接，一键获取视频 + 音频 + 文案三件套</p>
+        </header>
+
+        <!-- Main Input -->
+        <section class="main-input">
+            <div class="input-wrapper">
+                <input
+                    type="text"
+                    id="douyin-url"
+                    placeholder="粘贴抖音分享链接..."
+                    autocomplete="off"
+                >
+                <button id="collect-btn" class="btn-primary">获取素材</button>
+            </div>
+
+            <!-- Output Preview -->
+            <div class="output-preview">
+                <div class="output-label">输出三件套</div>
+                <div class="output-items">
+                    <div class="output-item">
+                        <div class="icon">🎥</div>
+                        <span>视频文件</span>
+                        <span class="arrow">→</span>
+                        <span style="color: var(--text-muted)">MP4</span>
+                    </div>
+                    <div class="output-item">
+                        <div class="icon">🎵</div>
+                        <span>音频文件</span>
+                        <span class="arrow">→</span>
+                        <span style="color: var(--text-muted)">MP3</span>
+                    </div>
+                    <div class="output-item">
+                        <div class="icon">📝</div>
+                        <span>语音文案</span>
+                        <span class="arrow">→</span>
+                        <span style="color: var(--text-muted)">自动转写</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress -->
+            <div id="progress-section" class="progress-section">
+                <div class="progress-text">
+                    <span id="progress-message">正在处理...</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div id="progress-fill" class="progress-bar-fill"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Result Card -->
+        <section id="result-card" class="result-card">
+            <div class="result-header">
+                <div class="result-success-icon">✓</div>
+                <div>
+                    <div id="result-title" class="result-title"></div>
+                    <div id="result-author" class="result-author"></div>
+                </div>
+            </div>
+            <div class="result-files">
+                <div class="result-file">
+                    <div class="icon">🎥</div>
+                    <div class="label">视频</div>
+                    <div id="video-size" class="value">-</div>
+                </div>
+                <div class="result-file">
+                    <div class="icon">🎵</div>
+                    <div class="label">音频</div>
+                    <div class="value">MP3</div>
+                </div>
+                <div class="result-file">
+                    <div class="icon">📝</div>
+                    <div class="label">文案</div>
+                    <div id="transcript-status" class="value">-</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Assets List -->
+        <section class="assets-section">
+            <div class="assets-header">
+                <h2>已采集素材</h2>
+                <button id="open-folder-btn" class="btn-secondary">打开文件夹</button>
+            </div>
+            <div id="assets-list" class="assets-list">
+                <div class="loading">加载中</div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            抖音素材采集器 v1.0 | 专为内容创作者设计
+        </footer>
+    </div>
+
+    <script>
+        // DOM Elements
+        const urlInput = document.getElementById('douyin-url');
+        const collectBtn = document.getElementById('collect-btn');
+        const progressSection = document.getElementById('progress-section');
+        const progressMessage = document.getElementById('progress-message');
+        const progressPercent = document.getElementById('progress-percent');
+        const progressFill = document.getElementById('progress-fill');
+        const resultCard = document.getElementById('result-card');
+        const assetsList = document.getElementById('assets-list');
+        const openFolderBtn = document.getElementById('open-folder-btn');
+
+        let currentTaskId = null;
+        let pollInterval = null;
+
+        // Load assets on page load
+        loadAssets();
+
+        // Event listeners
+        collectBtn.addEventListener('click', startCollect);
+        urlInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') startCollect();
+        });
+        openFolderBtn.addEventListener('click', () => {
+            // Open assets folder (will be handled by backend)
+            fetch('/api/open-folder', { method: 'POST' });
+        });
+
+        async function startCollect() {
+            const url = urlInput.value.trim();
+            if (!url) {
+                urlInput.focus();
+                return;
+            }
+
+            // Reset UI
+            collectBtn.disabled = true;
+            collectBtn.textContent = '处理中...';
+            resultCard.classList.remove('active');
+            progressSection.classList.add('active');
+            progressFill.style.width = '0%';
+            progressMessage.textContent = '正在解析...';
+
+            try {
+                const response = await fetch('/api/collect', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    currentTaskId = data.task_id;
+                    pollTaskStatus();
+                } else {
+                    showError(data.error || '请求失败');
+                }
+            } catch (err) {
+                showError('网络错误');
+            }
+        }
+
+        function pollTaskStatus() {
+            if (pollInterval) clearInterval(pollInterval);
+
+            pollInterval = setInterval(async () => {
+                try {
+                    const response = await fetch(`/api/task/${currentTaskId}`);
+                    const data = await response.json();
+
+                    if (data.success) {
+                        const task = data.task;
+                        progressMessage.textContent = task.message || '处理中...';
+
+                        if (task.status === 'completed') {
+                            clearInterval(pollInterval);
+                            showResult(task.result);
+                        } else if (task.status === 'failed') {
+                            clearInterval(pollInterval);
+                            showError(task.error || '处理失败');
+                        }
+                    }
+                } catch (err) {
+                    console.error('Poll error:', err);
+                }
+            }, 1000);
+        }
+
+        function showResult(result) {
+            collectBtn.disabled = false;
+            collectBtn.textContent = '获取素材';
+            progressSection.classList.remove('active');
+
+            document.getElementById('result-title').textContent = result.title || '未知标题';
+            document.getElementById('result-author').textContent = `作者: ${result.author || '未知'}`;
+            document.getElementById('video-size').textContent = `${result.video_size_mb || 0} MB`;
+            document.getElementById('transcript-status').textContent = result.has_transcript ? '已转写' : '-';
+
+            resultCard.classList.add('active');
+            urlInput.value = '';
+
+            // Refresh assets list
+            loadAssets();
+        }
+
+        function showError(message) {
+            collectBtn.disabled = false;
+            collectBtn.textContent = '获取素材';
+            progressSection.classList.remove('active');
+            progressMessage.textContent = message;
+            progressSection.classList.add('active');
+
+            setTimeout(() => {
+                progressSection.classList.remove('active');
+            }, 3000);
+        }
+
+        async function loadAssets() {
+            try {
+                const response = await fetch('/api/assets');
+                const data = await response.json();
+
+                if (data.success && data.assets.length > 0) {
+                    assetsList.innerHTML = data.assets.map(asset => `
+                        <div class="asset-item">
+                            <div class="asset-icon">🎬</div>
+                            <div class="asset-info">
+                                <div class="asset-title">${asset.title || '未知标题'}</div>
+                                <div class="asset-meta">${asset.author || '未知作者'} · ${asset.created_time}</div>
+                            </div>
+                            <div class="asset-badge">${asset.video_size_mb} MB</div>
+                        </div>
+                    `).join('');
+                } else {
+                    assetsList.innerHTML = `
+                        <div class="empty-state">
+                            <div class="icon">📭</div>
+                            <p>还没有采集过素材</p>
+                            <p style="margin-top: 8px; font-size: 12px;">粘贴抖音链接开始采集</p>
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                assetsList.innerHTML = '<div class="loading">加载失败</div>';
+            }
+        }
+    </script>
+</body>
+</html>

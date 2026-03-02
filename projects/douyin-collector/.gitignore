@@ -1,0 +1,40 @@
+# 用户采集的素材
+assets/audio/*.mp3
+assets/video/*.mp4
+assets/text/*.txt
+
+# 打包产物
+*.exe
+build/
+dist/
+*.spec
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+
+# Whisper模型
+models/
+*.pt
+*.pth
+
+# 临时文件
+*.log
+*.tmp
+temp/
+%TEMP%*
+
+# Windows
+Thumbs.db
+desktop.ini
+nul
+
+# 其他
+temp_logs.json
